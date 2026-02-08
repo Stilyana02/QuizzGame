@@ -1,4 +1,4 @@
--- Премахва старата база, ако я има
+-- Премахва старата база
 DROP DATABASE IF EXISTS quiz_app1;
 
 -- Създава нова база и я избира
@@ -52,9 +52,7 @@ CREATE TABLE scores (
       FOREIGN KEY (subject_id) REFERENCES subjects(id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
-    -- По желание можем да добавим и question_id:
-    -- , question_id INT,
-    -- CONSTRAINT fk_s_question FOREIGN KEY (question_id) REFERENCES questions(id)
+    
 );
 
 -- 5. Вмъкваме стандартните предмети

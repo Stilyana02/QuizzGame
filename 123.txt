@@ -1,0 +1,49 @@
+from IPython.display import display, HTML
+
+# Примерен HTML и CSS за вграждане на заглавие в контейнера на въпросите
+html_preview = """
+<style>
+    body {
+        background: #f2e7c9;
+        font-family: 'Noto Serif', serif;
+        padding: 40px;
+    }
+
+    #quiz-container {
+        background-color: rgba(255, 253, 240, 0.96);
+        border: 2px solid #b8860b;
+        padding: 30px 40px;
+        border-radius: 20px;
+        max-width: 600px;
+        margin: auto;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    #subject-title {
+        font-size: 32px;
+        font-weight: bold;
+        font-family: 'Rubik', serif;
+        color: #4b3621;
+        background-color: #f5deb3;
+        padding: 12px 24px;
+        border: 2px solid #b9982f;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .dummy-question {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div id="quiz-container">
+    <div id="subject-title">География</div>
+    <div class="dummy-question">Коя е столицата на България?</div>
+</div>
+"""
+
+display(HTML(html_preview))

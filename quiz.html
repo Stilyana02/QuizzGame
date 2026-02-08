@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav-buttons">
+    <button onclick="goToLibrary()">🏠 Начало</button>
+    <button onclick="logout()">🚪 Изход</button>
+  </header>
+
+  <main id="quiz-container">
+    <div class="title-bar">
+      <div class="status-bar">
+        <div id="lives">❤️❤️❤️</div>
+        <div id="dynamic-subject-title"></div>
+        <div id="coins">💰0</div>
+      </div>
+    </div>
+
+    <div id="question-container">
+      <img id="question-image" src="" alt="Въпрос">
+      <p id="question-text"></p>
+    </div>
+
+    <!-- Panel за жокерите -->    
+    <div id="joker-panel" class="joker-panel"></div> 
+    <div id="answers-container"></div>
+
+    <div id="progress-container">
+      <div id="progress-bar"><div></div></div>
+    </div>
+  </main>
+
+  <div id="final-popup" class="popup" style="display: none;">
+    <div class="popup-content">
+      <div id="final-message"></div>
+      <div style="margin-top: 12px; text-align: center;">
+        <button onclick="location.reload()">🔁</button>
+        <button onclick="window.location.href='leaderboard.html'">📊</button>
+      </div>
+      <div id="popup-leaderboard"></div>
+    </div>
+  </div>
+
+  <div id="leaderboard"></div>
+
+  <!-- Админ панел за въпросите -->
+  <div id="admin-panel" style="display: none; margin: 2rem auto; max-width: 600px; background: #fffbea; padding:1rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+    <h3>Админ: Управление на въпроси за „<span id="admin-subject-name"></span>“</h3>
+    <button id="btn-show-questions" style="margin-bottom:1rem;">📋 Преглед на въпроси</button>
+    <div id="questions-list" style="margin-bottom:1.5rem;"></div>
+
+    <h4>➕ Добави нов въпрос</h4>
+    <div style="display: grid; gap: .5rem; margin-bottom:1rem;">
+      <input type="text" id="q-text"    placeholder="Текст на въпроса">
+      <input type="text" id="q-image"   placeholder="URL на изображение (по избор)">
+      <input type="text" id="q-a1"      placeholder="Отговор 1">
+      <input type="text" id="q-a2"      placeholder="Отговор 2">
+      <input type="text" id="q-a3"      placeholder="Отговор 3">
+      <input type="text" id="q-a4"      placeholder="Отговор 4">
+      <input type="number" id="q-correct" min="1" max="4" placeholder="Верният (1–4)">
+      <button id="btn-add-question">Добави въпрос</button>
+      <div id="admin-msg" style="color: green; font-size: .9rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    function goToLibrary() { window.location.href = 'index.html'; }
+    function logout() {
+      localStorage.removeItem('username');
+      localStorage.removeItem('isAdmin');
+      window.location.href = 'index.html';
+    }
+
+    // Изваждаме slug от URL
+    const subject = new URLSearchParams(window.location.search).get('subject');
+
+    // Първоначално показваме slug-a (замествайки тиретата с интервали)
+    const fallbackTitle = subject.replace(/-/g, ' ');
+    document.getElementById('dynamic-subject-title').textContent = fallbackTitle;
+    document.getElementById('admin-subject-name').textContent = fallbackTitle;
+
+    // Правим заявка за всички subjects, за да намерим display_name
+    fetch('http://localhost:3000/subjects')
+      .then(res => res.json())
+      .then(subjects => {
+        const match = subjects.find(s => s.name === subject);
+        if (match && match.display_name) {
+          document.getElementById('dynamic-subject-title').textContent = match.display_name;
+          document.getElementById('admin-subject-name').textContent = match.display_name;
+        }
+      })
+      .catch(err => console.error('Неуспех при вземане на предмети:', err));
+
+    // Покажи админ-панела само за админи
+    if (localStorage.getItem('isAdmin') === 'true') {
+      document.getElementById('admin-panel').style.display = 'block';
+    }
+
+    // 1) Преглед на въпроси
+    async function loadQuestions() {
+      const resp = await fetch(`http://localhost:3000/questions/${encodeURIComponent(subject)}`);
+      const questions = await resp.json();
+      const container = document.getElementById('questions-list');
+      container.innerHTML = '';
+      if (!questions.length) {
+        container.textContent = 'Няма въпроси за този предмет.';
+        return;
+      }
+      questions.forEach((q, idx) => {
+        const div = document.createElement('div');
+        div.style = 'position:relative; padding:.5rem; border-bottom:1px solid #ddd;';
+        div.innerHTML = `
+          <strong>${idx+1}.</strong> ${q.question_text}
+          <span style="position:absolute; right:8px; top:8px; cursor:pointer; color:red;">🗑</span>
+        `;
+        div.querySelector('span').onclick = async () => {
+          if (!confirm('Сигурни ли сте?')) return;
+          await fetch(`http://localhost:3000/questions/${q.id}`, { method:'DELETE' });
+          loadQuestions();
+        };
+        container.appendChild(div);
+      });
+    }
+    document.getElementById('btn-show-questions')
+      .addEventListener('click', loadQuestions);
+
+    // 2) Добавяне на нов въпрос
+    document.getElementById('btn-add-question').onclick = async () => {
+      const payload = {
+        subject,
+        question_text: document.getElementById('q-text').value.trim(),
+        image_url:     document.getElementById('q-image').value.trim(),
+        answer1:       document.getElementById('q-a1').value.trim(),
+        answer2:       document.getElementById('q-a2').value.trim(),
+        answer3:       document.getElementById('q-a3').value.trim(),
+        answer4:       document.getElementById('q-a4').value.trim(),
+        correct_answer: Number(document.getElementById('q-correct').value)
+      };
+      const resp = await fetch('http://localhost:3000/questions', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      const msg = document.getElementById('admin-msg');
+      if (data.success) {
+        msg.textContent = 'Въпросът е добавен успешно!';
+        ['q-text','q-image','q-a1','q-a2','q-a3','q-a4','q-correct']
+          .forEach(id => document.getElementById(id).value = '');
+        setTimeout(() => msg.textContent = '', 3000);
+        loadQuestions();
+      } else {
+        msg.textContent = data.error || 'Грешка при добавяне на въпрос.';
+      }
+    };
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>

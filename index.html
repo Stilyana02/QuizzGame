@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотека на знанието</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Вход и регистрация -->
+    <div class="login-container">
+        <h2>Библиотека на знанието</h2>
+        <input type="text" id="username" placeholder="Вашето име">
+        <input type="password" id="password" placeholder="Парола">
+        <button onclick="startGame()">Вход</button>
+        <p style="margin-top: 10px;">
+            <a href="#" onclick="toggleForms()">Нямате акаунт? Регистрация</a>
+        </p>
+    </div>
+    <div class="register-container" style="display: none;">
+        <h2>Регистрация</h2>
+        <input type="text" id="reg-username" placeholder="Вашето име">
+        <input type="password" id="reg-password" placeholder="Парола">
+        <button onclick="registerUser()">Регистрирай се</button>
+        <p style="margin-top: 10px;">
+            <a href="#" onclick="toggleForms()">Вече имате акаунт? Вход</a>
+        </p>
+    </div>
+
+    <!-- Библиотека -->
+    <div class="card library-card" style="display: none;">
+      <h2>Библиотека на знанието</h2>
+      <p>Избери книга, за да започнеш своя тест!</p>
+      <div class="library"><!-- бутони динамично зареждани --></div>
+      <div class="leaderboard-link">
+        <button onclick="window.location.href='leaderboard.html'">📊 Виж класацията</button>
+      </div>
+      <div class="admin-options" style="display: none; margin-top:1.5rem;">
+          <h3>Администраторски опции</h3>
+          <button onclick="showCreateSubject()">➕ Създай нов предмет</button>
+      </div>
+      <div id="create-subject-container" style="display: none; margin-top:1rem;">
+          <h3>Създаване на нов предмет</h3>
+          <input type="text" id="new-subject" placeholder="Име на предмета">
+          <button onclick="createSubject()">Добави</button>
+      </div>
+    </div>
+
+    <script>
+        // Превключване вход/регистрация
+        function toggleForms() {
+            const login = document.querySelector('.login-container');
+            const reg = document.querySelector('.register-container');
+            login.style.display = login.style.display === 'none' ? 'block' : 'none';
+            reg.style.display   = reg.style.display   === 'block' ? 'none' : 'block';
+        }
+
+        // Регистрация
+        function registerUser() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            if (!username || !password) { alert('Моля, попълнете всички полета!'); return; }
+            fetch('http://localhost:3000/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Регистрацията е успешна! Можете да влезете.');
+                    toggleForms();
+                } else {
+                    alert(data.error || 'Грешка при регистрация.');
+                }
+            })
+            .catch(err => {
+                alert('Грешка при връзка със сървъра.');
+                console.error(err);
+            });
+        }
+
+        // Вход
+        function startGame() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            if (!username || !password) { alert('Моля, въведете име и парола!'); return; }
+            fetch('http://localhost:3000/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.setItem('username', username);
+                    if (data.isAdmin) localStorage.setItem('isAdmin', 'true');
+                    showLibrary();
+                } else {
+                    alert(data.error || 'Невалидни данни за вход.');
+                }
+            })
+            .catch(err => {
+                alert('Грешка при връзка със сървъра.');
+                console.error(err);
+            });
+        }
+
+        // Зареждане на библиотеката
+        async function loadLibrary() {
+            const lib = document.querySelector('.library');
+            lib.innerHTML = '';
+            let subjects = [];
+            try {
+                const resp = await fetch('http://localhost:3000/subjects');
+                subjects = await resp.json();
+                subjects.forEach(s => {
+                    const div = document.createElement('div');
+                    div.classList.add('book');
+                    div.innerHTML = `📖 ${s.display_name || s.name}`;
+                    div.onclick = () => goToQuiz(s.name);
+                    if (localStorage.getItem('isAdmin') === 'true') {
+                        const del = document.createElement('span');
+                        del.textContent = '🗑';
+                        del.style = 'margin-left:8px; cursor:pointer; color:red;';
+                        del.onclick = e => { e.stopPropagation(); deleteSubject(s.name); };
+                        div.appendChild(del);
+                    }
+                    lib.appendChild(div);
+                });
+            } catch (e) {
+                console.error('Неуспех при вземане на предмети:', e);
+            }
+
+            // Добавяне само на локалните предмети, които НЕ са в базата
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (!key.startsWith('custom-subject-')) continue;
+                const slug = key.replace('custom-subject-', '');
+                if (subjects.some(s => s.name === slug)) continue;
+
+                const title = localStorage.getItem(key);
+                const div = document.createElement('div');
+                div.classList.add('book');
+                div.innerHTML = `📖 ${title}`;
+                div.onclick = () => goToQuiz(slug);
+
+                const del = document.createElement('span');
+                del.textContent = '🗑';
+                del.style = 'margin-left:8px; cursor:pointer; color:red;';
+                del.onclick = e => { e.stopPropagation(); removeLocalSubject(slug); };
+                div.appendChild(del);
+
+                lib.appendChild(div);
+            }
+        }
+
+        // Покажи библиотеката
+        function showLibrary() {
+            document.querySelector('.login-container').style.display    = 'none';
+            document.querySelector('.register-container').style.display = 'none';
+            document.querySelector('.library-card').style.display       = 'block';
+            if (localStorage.getItem('isAdmin') === 'true') {
+                document.querySelector('.admin-options').style.display = 'block';
+            }
+            loadLibrary();
+        }
+
+        function goToQuiz(subject) {
+            window.location.href = `quiz.html?subject=${subject}`;
+        }
+
+        function showCreateSubject() {
+            document.getElementById('create-subject-container').style.display = 'block';
+        }
+
+        // Създаване на нов предмет
+        async function createSubject() {
+            const newSubject = document.getElementById('new-subject').value.trim();
+            if (!newSubject) { alert('Моля, въведете име на предмета!'); return; }
+            try {
+                const resp = await fetch('http://localhost:3000/subjects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ display_name: newSubject })
+                });
+                if (!resp.ok) {
+                    const err = await resp.json();
+                    return alert('Неуспех при създаване на предмет: ' + (err.error || resp.statusText));
+                }
+                const data = await resp.json();
+                // Записваме локално само заради офлайн/бърза визуализация
+                localStorage.setItem(`custom-subject-${data.name}`, data.display_name);
+                loadLibrary();
+            } catch (err) {
+                console.error(err);
+                alert('Грешка при създаване на предмет.');
+            }
+        }
+
+        // Изтриване на предмет от сървъра
+        async function deleteSubject(slug) {
+            if (!confirm('Сигурни ли сте, че искате да изтриете този предмет?')) return;
+            try {
+                const resp = await fetch(`http://localhost:3000/subjects/${encodeURIComponent(slug)}`, {
+                    method: 'DELETE'
+                });
+                if (!resp.ok) throw new Error('Грешка при изтриване');
+                loadLibrary();
+            } catch (e) {
+                console.error(e);
+                alert('Неуспешно изтриване на предмет.');
+            }
+        }
+
+        // Изтриване само от localStorage
+        function removeLocalSubject(slug) {
+            if (!confirm('Сигурни ли сте, че искате да изтриете локално този предмет?')) return;
+            localStorage.removeItem(`custom-subject-${slug}`);
+            loadLibrary();
+        }
+
+        // При зареждане на страницата, ако е влязъл потребител
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('username')) showLibrary();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+/* ============================================
+   1. ГЛОБАЛАЛНИ НАСТРОЙКИ ЗА BODY (всички страници)
+   ============================================ */
+body {
+  font-family: 'Noto Serif', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #333;
+  background-image: url("images/library_background.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  background-attachment: fixed;
+
+  /* за да позволим нормален скрол (login + библиотека или quiz) */
+  display: block;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* ============================================
+   2. СТИЛОВЕ ЗА „КАРЕТО“ (login / register / library)
+   ============================================ */
+.card {
+  background-color: rgba(255, 248, 230, 0.92);
+  background-image: url("images/form_background_container.jpg");
+  background-size: cover;
+  background-repeat: no-repeat;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  max-width: 800px;
+  margin: 2rem auto;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card h2 {
+  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #4b3621;
+}
+
+.card p {
+  margin-bottom: 1.5rem;
+  color: #555;
+}
+
+/* ================================
+   3. СТИЛОВЕ ЗА LOGIN / REGISTER
+   ================================ */
+.login-container,
+.register-container {
+  background-color: rgba(255, 248, 230, 0.92);
+  background-image: url("images/form_background_container.jpg");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  padding: 60px 50px;
+  max-width: 500px;
+  width: 90%;
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.login-container h2,
+.register-container h2 {
+  font-size: 30px;
+  margin-bottom: 20px;
+  color: #4b3621;
+}
+
+input[type="text"],
+input[type="password"] {
+  padding: 14px 20px;
+  font-size: 17px;
+  border-radius: 10px;
+  border: 1px solid #c0a877;
+  margin-bottom: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #fffef8;
+}
+
+button {
+  background-color: #b2792d;
+  color: #fff9e6;
+  border: none;
+  padding: 14px 28px;
+  font-size: 17px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  filter: brightness(0.9);
+}
+
+.login-container a,
+.register-container a {
+  color: #6b3e26;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.login-container a:hover,
+.register-container a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================
+   4. СТИЛОВЕ ЗА БИБЛИОТЕКАТА (Index → “library-card”)
+   ============================================ */
+.library-card {
+  display: none;  /* скриваме по подразбиране – JS ще покаже, след успешен вход */
+  margin-top: 100px;
+}
+
+/* 4.1 Контейнер с бутоните (книгите) */
+.library {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.book {
+  width: 180px;
+  height: 60px;
+  background: linear-gradient(to right, #ffcc33, #ff9966);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s, box-shadow 0.3s;
+  text-align: center;
+}
+
+.book:hover {
+  transform: scale(1.1);
+  box-shadow: 6px 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* 4.2 Бутон „Виж класацията“ */
+.leaderboard-link {
+  margin-top: 20px;
+}
+
+.leaderboard-link button {
+  background-color: #cd9245;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.leaderboard-link button:hover {
+  background-color: #8a5a22;
+}
+
+/* ============================================
+   5. СТИЛОВЕ ЗА leaderboard.html
+   ============================================ */
+body.leaderboard-page {
+  background-color: #fdfde3;
+  font-family: "Noto Serif", sans-serif;
+}
+
+.leaderboard-wrapper {
+  max-width: 600px;
+  margin: 100px auto;
+  background-color: #fffbea;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.leaderboard-wrapper h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+  color: #5a381e;
+}
+
+body {
+    background-color: #fdfde3;
+    font-family: "Noto Serif", sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.leaderboard-wrapper {
+    max-width: 600px;
+    margin: 100px auto;
+    background-color: #fffbea;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.leaderboard-wrapper h1 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #5a381e;
+}
+
+select {
+    padding: 10px 16px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+.scores-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 20px;
+  font-family: 'Rubik', sans-serif;
+}
+
+.scores-table thead {
+  background-color: rgba(248, 194, 123, 0.95);
+}
+
+.scores-table th,
+.scores-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid rgba(200, 150, 50, 0.3);
+  color: #4b3621;
+}
+
+.scores-table th {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.scores-table tr:nth-child(even) {
+  background-color: rgba(255, 248, 230, 0.5);
+}
+
+.scores-table tr:hover {
+  background-color: rgba(232, 206, 151, 0.3);
+}
+
+.scores-table td:first-child {
+  width: 40px;
+  font-weight: bold;
+}
+
+.back-button {
+    margin-top: 30px;
+}
+
+.back-button button {
+    background-color: #d4af37;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.back-button button:hover {
+    background-color: #b88e10;
+}
+
+/* ============================================
+   6. СТИЛОВЕ ЗА quiz.html
+   ============================================ */
+/* 6.1 Навигационни бутони (горе вдясно) */
+.nav-buttons {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  z-index: 1000;
+}
+
+.nav-buttons button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: linear-gradient(45deg, #ffb347, #ffcc33);
+  cursor: pointer;
+}
+
+/* 6.2 Основен контейнер на куиза */
+#quiz-container {
+  max-width: 700px;
+  width: 100%;
+  margin: 3.5rem auto 1rem;          /* 1rem отдолу, за да има отстояние при скрол */
+  background-color: rgba(232, 206, 151, 0.96);
+  border: 2px solid #b8860b;
+  padding: 0.8rem;                    /* както беше */
+  box-sizing: border-box;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;       /* вместо space-between, нека върви нагоре */
+  height: auto;                       /* расте според съдържанието */
+}
+
+/* 6.3 Заглавие и статус бар */
+.title-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+#dynamic-subject-title {
+  font-size: 1.3rem;     /* същото, което задавахте в quiz.html вътре в <style> */
+  font-weight: bold;
+  padding: 0.4rem 0.8rem;
+  background: #f9e4b7;
+  border-radius: 0.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1rem;
+  margin-left: 0.5rem; /* изместени вдясно */
+}
+
+.status-bar #lives,
+.status-bar #coins {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* 6.4 Контейнер за въпрос и изображение */
+#question-container {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 20px;   
+}
+
+#question-image {
+  display: block;           /* прави елемента блок, за да може margin auto да работи */
+  max-width: 100%;          /* не излиза извън ширината на #quiz-container */
+  max-height: 260px;        /* максимум 300px височина */
+  width: auto;              /* запазва оригиналните пропорции */
+  height: auto;             /* запазва оригиналните пропорции */
+  margin: 0 auto 0.8rem;    /* центрира хоризонтално + разстояние отдолу */
+  border-radius: 0.4rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  object-fit: contain; /* изображението винаги се вписва, без да се изрязва */
+}
+
+/* 6.5 Текст на въпроса */
+#question-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+/* 6.6 Контейнер за отговори */
+#answers-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 600px;
+  margin-top: 0.8rem;
+}
+
+/* 6.7 Стил само за бутоните с клас .answer (тъй като JS ги прави с classList.add("answer")) */
+.answer {
+   padding: 0.8rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 0.4rem;
+  background-color: rgba(212, 159, 44, 0.96);
+  color: #4b3621;              /* тъмен цвят на текста, за да се чете върху светлия фон */
+  font-family: 'Noto Serif', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.answer:hover {
+  transform: scale(1.02);
+  background-color: rgba(212, 185, 137, 0.96); /* малко по-тъмен бежов вариант */
+}
+
+.answer.correct {
+  background-color: #4caf50 !important;  /* зелено */
+  color: white;                          /* текстът излиза в бяло за контраст */
+  box-shadow: 0 1px 3px rgba(0, 128, 0, 0.4);
+}
+
+.answer.wrong {
+ background-color: #f44336 !important;  /* червено */
+  color: white;                          /* текстът отново бял за контраст */
+  box-shadow: 0 1px 3px rgba(128, 0, 0, 0.4);
+}
+
+
+
+/* 6.8 Прогрес бар */
+#progress-container {
+  width: 100%;
+  max-width: 600px;
+  margin-top: 0.8rem;
+}
+
+#progress-bar {
+  height: 0.6rem;
+  background: #372b0d88;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+  margin: 0 auto;
+}
+
+/* това е вътрешното „заливане“ – тук променяме ширината в JS */
+#progress-bar > div {
+  height: 100%;
+  background: #ffb347;
+  width: 0;
+  transition: width 0.5s ease;
+}
+
+/* 6.9 Панел за жокери (joker-panel) */
+.joker-panel {
+  margin: 1em 0;
+  display: flex;
+  gap: 0.5em;
+}
+
+.joker-panel button {
+  padding: 0.5em 1em;
+  cursor: pointer;
+  background-color: #b2792d;
+  color: white;
+  border: none;
+  border-radius: 0.4rem;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.joker-panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   7. СТИЛОВЕ ЗА ПОПЪП (Final Popup)
+   ============================================ */
+#final-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.popup-content {
+  background-color: rgba(250, 205, 146, 0.95);
+  backdrop-filter: blur(30px);
+  background-blend-mode: lighten;
+  background-size: cover;
+  background-repeat: no-repeat;
+  padding: 40px;
+  width: 90%;
+  max-width: 500px;
+  text-align: center;
+  color: #261d12;
+  font-family: 'Rubik', sans-serif;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.popup-content h2 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+.popup-content p {
+  font-size: 20px;
+  margin: 10px 0;
+}
+
+/* ============================================
+   8. МЕДИЯ ЗА ОТЗИВЧИВ ДИЗАЙН
+   ============================================ */
+@media (max-width: 768px) {
+  .card {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+
+  .book {
+    width: 140px;
+    height: 50px;
+    font-size: 16px;
+  }
+
+  #quiz-container {
+    margin: 4rem 1rem 1rem;
+    height: auto;
+    padding: 1rem;
+  }
+
+  #question-image {
+    max-height: 180px;
+  }
+
+  #answers-container {
+    gap: 0.4rem;
+  }
+
+  .answer {
+    font-size: 0.9rem;
+    padding: 0.6rem;
+  }
+}

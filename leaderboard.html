@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Класация</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .leaderboard-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        select {
+            padding: 10px;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+        .entry {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="leaderboard-wrapper">
+        <h1>Класация по предмети</h1>
+      
+        <select id="subject-select">
+          <option value="geography">География</option>
+          <option value="literature">Литература</option>
+          <option value="chemistry">Химия</option>
+          <option value="biology">Биология</option>
+          <option value="math">Математика</option>
+        </select>
+      
+       <!-- Таблица за класацията -->
+<table id="scores-table" class="scores-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Потребителско име</th>
+      <th>Точки</th>
+      <th>Монети</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Резултатите ще се вкарват тук -->
+  </tbody>
+</table>
+
+      
+        <div class="back-button">
+          <button onclick="goToLibrary()">🏠 Начало</button>
+        </div>
+      </div>
+
+    <script>
+        const select = document.getElementById("subject-select");
+        const scoresList = document.getElementById("scores-list");
+
+function loadScores() {
+  const subject = select.value;
+
+  fetch(`http://localhost:3000/scores/${subject}`)
+    .then(res => {
+      if (!res.ok) {
+        // хвърляме грешка, за да стигне до catch
+        throw new Error(`Сървър върна ${res.status} ${res.statusText}`);
+      }
+      return res.json();
+    })
+    .then(data => {
+      // проверка, че data е масив
+      if (!Array.isArray(data)) {
+        throw new Error(data.error || "Невалиден формат на данните");
+      }
+
+      // селектираме <tbody> на таблицата
+      const tbody = document.querySelector("#scores-table tbody");
+      // изчистваме всички стари редове
+      tbody.innerHTML = "";
+
+      // няма резултати
+      if (data.length === 0) {
+        // добавяме един ред colspan=4
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4">Няма налични резултати.</td>
+          </tr>`;
+        return;
+      }
+
+      // рендираме всеки запис като <tr>
+      data.forEach((entry, index) => {
+        const tr = document.createElement("tr");
+
+        // №
+        const tdIndex = document.createElement("td");
+        tdIndex.textContent = index + 1;
+        tr.appendChild(tdIndex);
+
+        // Потребителско име
+        const tdUser = document.createElement("td");
+        tdUser.textContent = entry.username;
+        tr.appendChild(tdUser);
+
+        // Точки
+        const tdScore = document.createElement("td");
+        tdScore.textContent = entry.score;
+        tr.appendChild(tdScore);
+
+        // Монети (1 монета = 10 точки)
+        const coins = Math.floor(entry.score / 10);
+        const tdCoins = document.createElement("td");
+        tdCoins.textContent = `${coins} 💰`;
+        tr.appendChild(tdCoins);
+
+        tbody.appendChild(tr);
+      });
+    })
+    .catch(err => {
+      console.error("loadScores error:", err);
+      const tbody = document.querySelector("#scores-table tbody");
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4">Грешка при зареждане на класацията.</td>
+        </tr>`;
+    });
+}
+
+// Викаме loadScores всеки път, когато потребителят смени предмета
+select.addEventListener("change", loadScores);
+
+// Зареждаме първоначално при DOMContentLoaded
+document.addEventListener("DOMContentLoaded", loadScores);
+
+
+        function goToLibrary() {
+        // Пренасочва до началната страница (index.html)
+        window.location.href = 'index.html';
+        }
+    </script>
+    
+</body>
+</html>
